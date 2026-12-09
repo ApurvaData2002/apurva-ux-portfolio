@@ -3,6 +3,11 @@
 A short note for each release of the live site. Newest first.
 Versions are git tags (`v1.0.0`), so any release can be found and rolled back.
 
+## v1.7.3 (2026-12-09)
+
+- Both Laterloft case studies no longer say Instagram's saved folder cannot be searched. Instagram's Saved now has a keyword search, so the problem is stated as what it is: one long grid you have to scroll. The waitlist site was corrected first.
+- The pictures of laterloft.com are re-captured from the live site, so they show the current wording and the newer demo, which uses real screenshots from the app.
+
 ## v1.7.2 (2026-11-28)
 
 - On a phone, the screens shown beside a case-study section are about 1.7x larger, so you can actually see what is on them.

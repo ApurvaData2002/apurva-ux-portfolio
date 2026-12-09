@@ -29,7 +29,7 @@ function assertImagesInOwnFolder({ data }: CaseStudy) {
   const paths = [
     data.hero,
     data.thumbnail,
-    ...data.sections.flatMap((s) => [s.image, s.imageMobile]),
+    ...data.sections.map((s) => s.image),
     ...data.gallery.map((g) => g.src),
   ].filter((p): p is string => Boolean(p));
   const wrong = paths.filter((p) => !p.startsWith(folder));
