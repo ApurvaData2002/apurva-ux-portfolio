@@ -119,7 +119,10 @@ Schema (`src/content.config.ts`):
   - `laterloft-site`: screenshots of the live laterloft.com, captured by
     `node scripts/capture-site.mjs <folder>` (desktop viewport, each desktop section,
     and six mobile views; it dismisses the mobile demo overlay first, or every shot is
-    just the demo). Then `node scripts/compose-mockups.mjs <folder> laterloft-site`.
+    just the demo). It finds each section by its H2, matching on whitespace-normalised
+    text because the site sets widows with non-breaking spaces, and exits non-zero
+    listing anything it could not find, so a redesign cannot leave a half set behind.
+    Then `node scripts/compose-mockups.mjs <folder> laterloft-site`.
     Re-run both after a site redesign rather than editing the composed images.
   The scenes near the bottom of compose-mockups.mjs name each screenshot, so edit them
   to add or swap one. `REDACT` there blurs regions out of a screenshot before use (the

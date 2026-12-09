@@ -36,9 +36,14 @@ const settle = async (page, step) => {
   }, step);
 };
 
+// Matches a section by the start of its H2. The text is whitespace-normalised
+// first: the site sets widows with non-breaking spaces ("How it&nbsp;works"),
+// and a plain startsWith missed those headings silently, so two sections went
+// uncaptured and compose-mockups then had nothing to put in section-04 and -05.
 const headingTop = (page, text) =>
   page.evaluate((t) => {
-    const h = [...document.querySelectorAll('h2')].find((e) => e.innerText.trim().startsWith(t));
+    const flat = (s) => s.replace(/\s+/g, ' ').trim();
+    const h = [...document.querySelectorAll('h2')].find((e) => flat(e.innerText).startsWith(flat(t)));
     if (!h) return null;
     const sec = h.closest('section') || h.parentElement;
     const r = sec.getBoundingClientRect();
@@ -60,10 +65,11 @@ const SECTIONS = {
   action: 'See it in action',
   privacy: 'Your library stays',
 };
+const missing = [];
 for (const [name, text] of Object.entries(SECTIONS)) {
   const box = await headingTop(desk, text);
   if (!box) {
-    console.warn(`  skipped ${name}: no section headed "${text}"`);
+    missing.push(`sec-${name} (no section headed "${text}")`);
     continue;
   }
   const top = Math.max(0, box.top);
@@ -87,7 +93,7 @@ await settle(mob, 400);
 for (const [name, text] of Object.entries({ hero: null, ...SECTIONS, questions: 'Questions' })) {
   const y = text === null ? { top: 0 } : await headingTop(mob, text);
   if (!y) {
-    console.warn(`  skipped m-${name}`);
+    missing.push(`m-${name}`);
     continue;
   }
   await mob.evaluate((v) => window.scrollTo(0, Math.max(0, v - 24)), y.top);
@@ -97,4 +103,14 @@ for (const [name, text] of Object.entries({ hero: null, ...SECTIONS, questions: 
 }
 
 await browser.close();
+
+// Exit non-zero rather than leaving a half set behind. compose-mockups.mjs
+// would otherwise build whatever it found and the missing sections would keep
+// their old, now wrong, images.
+if (missing.length) {
+  console.error(`missing ${missing.length} shot(s):`);
+  for (const m of missing) console.error(`  ${m}`);
+  console.error('The site probably changed a heading. Fix SECTIONS above and re-run.');
+  process.exit(1);
+}
 console.log('done');
